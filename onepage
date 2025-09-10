@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Портфолио — Одностраничный сайт</title>
+  <meta name="description" content="Минималистичное портфолио с тёмной/светлой темой, секциями: работы, услуги, обо мне, отзывы, контакты. Всё в одном HTML-файле." />
+  <style>
+    /* ======= ТЕМА И ПЕРЕМЕННЫЕ ======= */
+    :root{
+      --bg: #f7f8fb;
+      --panel: #ffffff;
+      --text: #0f172a;
+      --muted:#6b7280;
+      --primary:#0ea5e9; /* голубой */
+      --accent:#22c55e; /* зелёный */
+      --ring: rgba(14,165,233,.35);
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(2,6,23,.08);
+      --border: 1px solid rgba(2,6,23,.08);
+    }
+    [data-theme="dark"]{
+      --bg: #0b1220;
+      --panel: #0f172a;
+      --text: #e5e7eb;
+      --muted:#94a3b8;
+      --primary:#38bdf8;
+      --accent:#34d399;
+      --ring: rgba(56,189,248,.35);
+      --shadow: 0 12px 32px rgba(0,0,0,.45);
+      --border: 1px solid rgba(148,163,184,.15);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial, sans-serif; line-height:1.55; color:var(--text); background:var(--bg)}
+    img{max-width:100%; display:block}
+    a{color:inherit; text-decoration:none}
+    .container{width:min(1080px, 92vw); margin:0 auto}
+
+    /* ======= ХЕДЕР ======= */
+    header{position:sticky; top:0; z-index:50; background:color-mix(in oklab, var(--bg) 85%, transparent); backdrop-filter:saturate(120%) blur(8px); border-bottom:var(--border)}
+    .nav{display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 0}
+    .brand{display:flex; align-items:center; gap:10px; font-weight:800}
+    .logo{width:28px; height:28px; border-radius:8px; background:conic-gradient(from 0deg, var(--primary), var(--accent), var(--primary)); box-shadow:var(--shadow)}
+    .menu{display:flex; gap:18px}
+    .menu a{opacity:.9}
+    .menu a:hover{opacity:1}
+    .actions{display:flex; gap:10px; align-items:center}
+    .btn{display:inline-flex; align-items:center; gap:8px; padding:10px 14px; border-radius:12px; border:var(--border); background:var(--panel); box-shadow:var(--shadow); font-weight:700}
+    .btn.primary{background:linear-gradient(135deg, var(--primary), color-mix(in oklab, var(--primary) 60%, white 40%)); color:#06121e; border:0}
+    .theme{width:40px; height:40px; display:grid; place-items:center; border-radius:12px; border:var(--border); background:var(--panel)}
+    .burger{display:none}
+    @media (max-width:860px){.menu{display:none}.burger{display:inline-flex}}
+
+    /* ======= ГЕРОЙ ======= */
+    .hero{padding:clamp(40px, 8vw, 100px) 0 40px}
+    .hero-grid{display:grid; grid-template-columns:1.15fr 1fr; gap:28px; align-items:center}
+    .title{font-size:clamp(28px, 5.4vw, 56px); line-height:1.05; letter-spacing:-.02em; margin:10px 0}
+    .lead{color:var(--muted); font-size:clamp(16px, 2vw, 18px)}
+    .stats{display:flex; gap:16px; flex-wrap:wrap; margin-top:16px}
+    .stat{padding:12px 14px; border-radius:12px; border:var(--border); background:var(--panel); box-shadow:var(--shadow); min-width:140px}
+    .stat b{font-size:22px}
+    .card{border:var(--border); background:var(--panel); border-radius:var(--radius); box-shadow:var(--shadow)}
+    .preview{padding:16px}
+    .window{height:14px; display:flex; gap:8px; margin-bottom:10px}
+    .dot{width:10px; height:10px; border-radius:50%; background:color-mix(in oklab, var(--muted) 60%, transparent)}
+    pre.code{margin:0; background:color-mix(in oklab, var(--panel) 80%, #000 20%); color:var(--text); border-radius:12px; padding:14px; overflow:auto; font-family: ui-monospace, Menlo, Consolas, monospace; font-size:13px}
+    @media (max-width:860px){.hero-grid{grid-template-columns:1fr}}
+
+    /* ======= СЕКЦИИ ======= */
+    section{padding:70px 0}
+    .section-title{font-size:28px; margin:0 0 6px}
+    .section-sub{color:var(--muted); margin:0 0 20px}
+
+    .grid-3{display:grid; grid-template-columns: repeat(3, 1fr); gap:18px}
+    @media (max-width:860px){.grid-3{grid-template-columns:1fr}}
+
+    /* ======= УСЛУГИ ======= */
+    .service{padding:18px}
+    .service h3{margin:6px 0 6px}
+    .service p{color:var(--muted); margin:0}
+
+    /* ======= РАБОТЫ ======= */
+    .work{display:grid; grid-template-columns: repeat(3, 1fr); gap:18px}
+    .work .item{overflow:hidden}
+    .thumb{aspect-ratio: 16 / 10; border-bottom:var(--border); background:linear-gradient(135deg, color-mix(in oklab, var(--primary) 75%, white 25%), color-mix(in oklab, var(--accent) 75%, white 25%));}
+    .item .body{padding:14px}
+    .tags{display:flex; gap:8px; flex-wrap:wrap}
+    .tag{font-size:12px; padding:6px 10px; border-radius:999px; border:var(--border); background:var(--panel)}
+    @media (max-width:860px){.work{grid-template-columns:1fr}}
+
+    /* ======= ТАЙМЛАЙН ======= */
+    .timeline{position:relative; padding-left:26px}
+    .timeline:before{content:""; position:absolute; left:9px; top:0; bottom:0; width:2px; background:color-mix(in oklab, var(--muted) 30%, transparent)}
+    .t-item{position:relative; margin:16px 0; padding-left:8px}
+    .t-item:before{content:""; position:absolute; left:-19px; top:6px; width:14px; height:14px; border-radius:50%; border:2px solid var(--panel); background:var(--primary); box-shadow:var(--shadow)}
+
+    /* ======= ОТЗЫВЫ ======= */
+    .reviews{display:grid; grid-template-columns: repeat(3, 1fr); gap:18px}
+    .quote{padding:18px}
+    .who{display:flex; align-items:center; gap:10px; margin-top:12px}
+    .ava{width:38px; height:38px; border-radius:50%; background:radial-gradient(circle at 30% 30%, var(--primary), var(--accent))}
+    @media (max-width:860px){.reviews{grid-template-columns:1fr}}
+
+    /* ======= КОНТАКТЫ ======= */
+    form{display:grid; gap:12px}
+    input, textarea{padding:12px 14px; border-radius:12px; border:var(--border); background:var(--panel); color:var(--text); outline: none}
+    input:focus, textarea:focus{box-shadow:0 0 0 6px var(--ring)}
+
+    /* ======= ФУТЕР ======= */
+    footer{border-top:var(--border); padding:28px 0; color:var(--muted)}
+
+    /* ======= АНИМАЦИИ/УДОБСТЬ ======= */
+    .reveal{opacity:0; transform:translateY(10px); transition:opacity .45s ease, transform .45s ease}
+    .reveal.visible{opacity:1; transform:none}
+    .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+  </style>
+</head>
+<body>
+  <!-- Хедер -->
+  <header>
+    <div class="container nav">
+      <div class="brand"><span class="logo" aria-hidden="true"></span> Studio<span style="color:var(--primary)">.</span></div>
+      <nav class="menu">
+        <a href="#services">Услуги</a>
+        <a href="#work">Работы</a>
+        <a href="#about">Обо мне</a>
+        <a href="#reviews">Отзывы</a>
+        <a href="#contact" class="btn primary">Связаться</a>
+      </nav>
+      <div class="actions">
+        <button class="theme" id="themeBtn" aria-label="Переключить тему">☼</button>
+        <button class="burger btn" id="burger" aria-label="Открыть меню">Меню</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Мобильное меню -->
+  <div id="mobileMenu" style="display:none; position:sticky; top:60px; z-index:40; background:var(--panel); border-bottom:var(--border)">
+    <div class="container" style="padding:10px 0; display:grid; gap:8px">
+      <a href="#services">Услуги</a>
+      <a href="#work">Работы</a>
+      <a href="#about">Обо мне</a>
+      <a href="#reviews">Отзывы</a>
+      <a href="#contact" class="btn primary" style="justify-self:start">Связаться</a>
+    </div>
+  </div>
+
+  <!-- Герой -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="tag" style="display:inline-block; padding:6px 10px; border-radius:999px; border:var(--border); background:var(--panel); box-shadow:var(--shadow); color:var(--muted)">Дизайн × Разработка</p>
+        <h1 class="title">Превращаю идеи в понятные и быстрые продукты</h1>
+        <p class="lead">Помогаю бизнесам запускать лендинги, сайты и интерфейсы. Чистый код, внимательный дизайн и фокус на результат.</p>
+        <div class="stats">
+          <div class="stat"><b>48+</b><div class="muted">проектов</div></div>
+          <div class="stat"><b>9 лет</b><div class="muted">опыта</div></div>
+          <div class="stat"><b>100%</b><div class="muted">довольных клиентов*</div></div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:16px">
+          <a class="btn primary" href="#contact">Обсудить задачу</a>
+          <a class="btn" href="#work">Портфолио</a>
+        </div>
+        <p class="muted" style="font-size:12px; margin-top:8px">* по результатам опроса за прошлый год</p>
+      </div>
+      <div class="card preview reveal">
+        <div class="window"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+        <pre class="code"><code>// Компонент карточки проекта
+function ProjectCard({ title, stack }){
+  return `<div class='item'>${title} — <em>${stack}</em></div>`
+}
+// Рендерим список
+const projects = [
+  { title: 'SaaS аналитика', stack: 'Next.js, Node.js' },
+  { title: 'Маркетплейс', stack: 'Vue, Go' },
+];
+</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Услуги -->
+  <section id="services">
+    <div class="container">
+      <h2 class="section-title">Чем я могу помочь</h2>
+      <p class="section-sub">Выберите формат работы под вашу задачу.</p>
+      <div class="grid-3">
+        <div class="card service reveal">
+          <div class="tag">Лендинги</div>
+          <h3>Запуск за неделю</h3>
+          <p>Структура, копирайт, дизайн и верстка. От идеи до публикации.</p>
+        </div>
+        <div class="card service reveal">
+          <div class="tag">Интерфейсы</div>
+          <h3>UX/UI и прототипы</h3>
+          <p>Дизайн-система, прототипирование, дизайн сложных экранов.</p>
+        </div>
+        <div class="card service reveal">
+          <div class="tag">Разработка</div>
+          <h3>Фронтенд + API</h3>
+          <p>Чистый код, SSR/SPA, интеграции, базовая аналитика, SEO.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Работы -->
+  <section id="work">
+    <div class="container">
+      <h2 class="section-title">Недавние проекты</h2>
+      <p class="section-sub">Несколько кейсов из портфолио.</p>
+      <div class="work">
+        <article class="card item reveal">
+          <div class="thumb" role="img" aria-label="Градиентный плейсхолдер проекта"></div>
+          <div class="body">
+            <h3>SaaS дашборд</h3>
+            <p class="muted">Промо + личный кабинет для сервиса аналитики.</p>
+            <div class="tags"><span class="tag">Next.js</span><span class="tag">TypeScript</span><span class="tag">Charts</span></div>
+          </div>
+        </article>
+        <article class="card item reveal">
+          <div class="thumb"></div>
+          <div class="body">
+            <h3>Мобильный маркетплейс</h3>
+            <p class="muted">Каталог, корзина, платежи, профиль.</p>
+            <div class="tags"><span class="tag">Vue</span><span class="tag">Pinia</span><span class="tag">Node</span></div>
+          </div>
+        </article>
+        <article class="card item reveal">
+          <div class="thumb"></div>
+          <div class="body">
+            <h3>Корпоративный сайт</h3>
+            <p class="muted">Страницы услуг, блог, интеграции CRM.</p>
+            <div class="tags"><span class="tag">Nuxt</span><span class="tag">SCSS</span><span class="tag">SEO</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Обо мне -->
+  <section id="about">
+    <div class="container">
+      <h2 class="section-title">Обо мне</h2>
+      <p class="section-sub">Короткая история и ценности.</p>
+      <div class="card reveal" style="padding:18px">
+        <div class="timeline">
+          <div class="t-item"><strong>Сейчас</strong> — независимый дизайнер/разработчик. Помогаю стартапам расти.</div>
+          <div class="t-item"><strong>2019–2023</strong> — продуктовые команды, запускал и развивал веб‑приложения.</div>
+          <div class="t-item"><strong>2016–2019</strong> — агентство: научился быстро собирать MVP и общаться с клиентами.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Отзывы -->
+  <section id="reviews">
+    <div class="container">
+      <h2 class="section-title">Отзывы</h2>
+      <p class="section-sub">Что говорят клиенты.</p>
+      <div class="reviews">
+        <div class="card quote reveal">
+          <p>«Чёткий процесс и аккуратный дизайн. Запустились раньше срока.»</p>
+          <div class="who"><span class="ava"></span><div><strong>Анна</strong><div class="muted">SaaS</div></div></div>
+        </div>
+        <div class="card quote reveal">
+          <p>«Понял задачу с полуслова. Результат превзошёл ожидания.»</p>
+          <div class="who"><span class="ava"></span><div><strong>Сергей</strong><div class="muted">Маркетинг</div></div></div>
+        </div>
+        <div class="card quote reveal">
+          <p>«Приятно работать: прозрачные сроки и качественный код.»</p>
+          <div class="who"><span class="ava"></span><div><strong>Елена</strong><div class="muted">E‑commerce</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Контакты -->
+  <section id="contact">
+    <div class="container">
+      <h2 class="section-title">Связаться</h2>
+      <p class="section-sub">Опишите задачу — отвечу в течение дня.</p>
+      <div class="card reveal" style="padding:18px">
+        <form id="form">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
+            <div>
+              <label for="name">Имя</label>
+              <input id="name" name="name" placeholder="Ваше имя" required />
+            </div>
+            <div>
+              <label for="email">Email</label>
+              <input id="email" type="email" name="email" placeholder="you@example.com" required />
+            </div>
+          </div>
+          <div>
+            <label for="msg">Сообщение</label>
+            <textarea id="msg" name="message" rows="4" placeholder="Коротко опишите задачу"></textarea>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; justify-content:space-between">
+            <label style="display:flex; align-items:center; gap:8px; color:var(--muted); font-size:14px"><input type="checkbox" required> Согласен с политикой</label>
+            <button class="btn primary" type="submit">Отправить</button>
+          </div>
+          <p id="formMsg" class="muted" style="margin:6px 0 0"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Футер -->
+  <footer>
+    <div class="container" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px">
+      <div>© <span id="year"></span> Studio. Сделано с заботой о деталях.</div>
+      <div style="display:flex; gap:10px; align-items:center">
+        <a class="btn" href="#work">Портфолио</a>
+        <a class="btn" href="#services">Услуги</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Год в футере
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Хранение темы
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('themeBtn');
+    const saved = localStorage.getItem('theme');
+    if(saved){ root.setAttribute('data-theme', saved); themeBtn.textContent = saved === 'dark' ? '☾' : '☼'; }
+    themeBtn.addEventListener('click', () => {
+      const cur = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', cur);
+      localStorage.setItem('theme', cur);
+      themeBtn.textContent = cur === 'dark' ? '☾' : '☼';
+    });
+
+    // Бургер
+    const burger = document.getElementById('burger');
+    const mobile = document.getElementById('mobileMenu');
+    burger?.addEventListener('click', () => {
+      mobile.style.display = (mobile.style.display === 'none' || !mobile.style.display) ? 'block' : 'none';
+    });
+    document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', () => mobile.style.display='none'));
+
+    // Появление блоков
+    const obs = new IntersectionObserver(entries => entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }), {threshold:.12});
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+    // Простая имитация отправки формы
+    const form = document.getElementById('form');
+    const formMsg = document.getElementById('formMsg');
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form).entries());
+      formMsg.textContent = `Спасибо, ${data.name || 'друг'}! Письмо улетело.`;
+      form.reset();
+    });
+  </script>
+</body>
+</html>
